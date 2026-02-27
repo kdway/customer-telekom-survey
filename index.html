@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Telekom Survey · modern & responsiv</title>
+  <!-- Google Fonts & jsPDF -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* RESET & BASE — modern, responsive, Telekom Farben */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(165deg, #E20074 0%, #BA0060 40%, #9F0050 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      margin: 0;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hauptkarte – Glas-Effekt, rund, weich */
+    .survey-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(2px);
+      border-radius: 2.5rem;
+      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.4), 0 8px 20px -8px rgba(226, 0, 116, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* KOPF mit Telekom-Magenta */
+    .card-header {
+      background: #ffffff;
+      padding: 1.8rem 2.2rem;
+      border-bottom: 4px solid #E20074;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-area h1 {
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #121212;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .magenta-badge {
+      background: #E20074;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 1rem;
+      border-radius: 60px;
+      white-space: nowrap;
+    }
+
+    .email-pill {
+      background: #f5f0f3;
+      margin-left: -1rem;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+      border: 1px solid rgba(226, 0, 116, 0.3);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .email-pill strong {
+      color: #E20074;
+      font-weight: 700;
+      background: white;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+    }
+
+    /* FORMULARBEREICH */
+    .form-body {
+      padding: clamp(1.5rem, 4vw, 2.8rem);
+      background: white;
+    }
+
+    /* KUNDENDATEN (erweitert: Firma, Telefon, E‑Mail) */
+    .kunden-panel {
+      background: #f9f4f7;
+      border-radius: 2rem;
+      padding: 1.6rem 2rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid #ffd5e5;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem 2rem;
+    }
+
+    .kunden-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .kunden-field label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #4d4d4d;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .kunden-field label i {
+      font-style: normal;
+      color: #E20074;
+      font-size: 1.1rem;
+    }
+
+    .kunden-field input {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border: 1.5px solid #e2e2e2;
+      border-radius: 40px;
+      font-size: 1rem;
+      background: white;
+      transition: 0.2s;
+    }
+
+    .kunden-field input:focus {
+      outline: none;
+      border-color: #E20074;
+      box-shadow: 0 0 0 3px rgba(226, 0, 116, 0.15);
+    }
+
+    /* FRAGEN-GRID – immer responsive */
+    .questions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.8rem 2rem;
+    }
+
+    .grid-full {
+      grid-column: 1 / -1;
+    }
+
+    .question-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .question-item label {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: #1f1f1f;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.8rem;
+    }
+
+    .hint-badge {
+      background: #e9e9e9;
+      color: #2b2b2b;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      letter-spacing: -0.01em;
+    }
+
+    .question-item input,
+    .question-item select,
+    .question-item textarea {
+      width: 100%;
+      padding: 0.9rem 1.3rem;
+      border: 1.5px solid #dddddd;
+      border-radius: 40px;
+      font-size: 1rem;
+      background-color: #ffffff;
+      transition: 0.15s;
+    }
+
+    .question-item input:focus,
+    .question-item select:focus,
+    .question-item textarea:focus {
+      border-color: #E20074;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(226, 0, 116, 0.1);
+    }
+
+    .question-item textarea {
+      border-radius: 28px;
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    /* speziell für zahl + währung */
+    .input-symbol {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .input-symbol input {
+      flex: 2;
+    }
+
+    .input-symbol span {
+      background: #f0f0f0;
+      padding: 0.7rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: #1a1a1a;
+      white-space: nowrap;
+      border: 1px solid #d0d0d0;
+    }
+
+    /* Aktionsleiste */
+    .action-footer {
+      margin-top: 3rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn {
+      border: none;
+      background: #2b2b2b;
+      color: white;
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: 0.15s;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #E20074;
+      box-shadow: 0 8px 16px rgba(226, 0, 116, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #b8005f;
+      transform: scale(1.02);
+    }
+
+    .btn-secondary {
+      background: #2e2e2e;
+    }
+
+    .btn-secondary:hover {
+      background: #121212;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #1f1f1f;
+      border: 1.5px solid #c0c0c0;
+    }
+
+    .btn-outline:hover {
+      background: #f3f3f3;
+    }
+
+    .info-message {
+      background: #f0f5ff;
+      border-radius: 60px;
+      padding: 0.6rem 1.8rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.5rem;
+      font-size: 0.9rem;
+      border: 1px solid #d2e0ff;
+    }
+
+    .info-message code {
+      background: #1f1f1f;
+      color: white;
+      padding: 0.2rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+    }
+
+    /* Footer */
+    .card-footer {
+      background: #fafafa;
+      padding: 1rem 2.2rem;
+      border-top: 1px solid #ececec;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #6f6f6f;
+    }
+
+    /* responsive: unter 650px werden alle Grids zu einer Spalte */
+    @media (max-width: 650px) {
+      .questions-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .kunden-panel {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .card-header {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        margin-right: -2rem;
+      }
+      .btn-group {
+        width: 100%;
+      }
+      .btn {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .glass-card {
+        border-radius: 1.8rem;
+      }
+      .form-body {
+        padding: 1.5rem;
+      }
+      .input-symbol {
+        flex-wrap: wrap;
+      }
+      .input-symbol span {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="survey-container">
+    <div class="glass-card">
+      <!-- HEADER mit Telekom Brand -->
+      <div class="card-header">
+        <div class="logo-area">
+          <h1>
+            📋 Telekom Survey
+            <span class="magenta-badge">Fragebogen</span>
+          </h1>
+        </div>
+        <div class="email-pill">
+          <span>📧</span> <strong>oner.ntcc@gmail.com</strong> <span style="color:#444;">Rechnungsziel</span>
+        </div>
+      </div>
+
+      <!-- FORMULAR -->
+      <div class="form-body">
+        <!-- KUNDENDATEN: Firma, Telefon, E‑Mail (zusätzlich Name) – modern und klar -->
+        <div class="kunden-panel">
+          <div class="kunden-field">
+            <label><i>👤</i> Name (Vorname / Nachname)</label>
+            <input type="text" id="kundenName" placeholder="Name..">
+          </div>
+          <div class="kunden-field">
+            <label><i>🏢</i> Firmenname</label>
+            <input type="text" id="firmaName" placeholder="Firma / Organisation...">
+          </div>
+          <div class="kunden-field">
+            <label><i>📞</i> Telefonnummer</label>
+            <input type="tel" id="telefon" placeholder="phone number...">
+          </div>
+          <div class="kunden-field">
+            <label><i>✉️</i> E‑Mail-Adresse</label>
+            <input type="email" id="kundenEmail" placeholder="E-mail...">
+          </div>
+        </div>
+
+        <!-- FRAGEBOGEN – sechs Fragen + optionale Notiz -->
+        <div class="questions-grid">
+          <!-- 1. Aktueller Anbieter -->
+          <div class="question-item grid-full">
+            <label>📡 Wer ist der aktuelle Mobilfunkanbieter? <span class="hint-badge">Anbieter</span></label>
+            <select id="anbieter">
+              <option value="Telekom Deutschland (Magenta)" selected>Telekom Deutschland</option>
+              <option value="Vodafone">Vodafone</option>
+              <option value="O2 (Telefónica)">O2 (Anbieter)</option>
+              <option value="1&1 Drillisch">Deutsche Telekom</option>
+              <option value="Sonstiger Anbieter">Sonstiger Anbieter</option>
+            </select>
+          </div>
+
+          <!-- 2. Vertragslaufzeit (max. 6 Monate) – mit Hinweis -->
+          <div class="question-item grid-full">
+            <label>⏳ Wie lange läuft der Vertrag? <span class="hint-badge">max. 6 Monate</span></label>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+              <input type="text" id="vertragLaufzeit" placeholder="z.B. 4 Monate, bis 09/2026" value="3 Monate (bis 05/2026)" style="flex: 3; min-width: 200px;">
+              <span style="background:#f0f0f0; padding:0.7rem 1.4rem; border-radius:40px; font-size:0.9rem;">maximal 6 Monate</span>
+            </div>
+          </div>
+
+          <!-- 3. Tarif -->
+          <div class="question-item">
+            <label>📦 Was für ein Tarif? <span class="hint-badge">Tariftyp</span></label>
+            <select id="tarif">
+              <option value="MagentaMobil S">GigaMobil XS 10 GB</option>
+              <option value="MagentaMobil M" selected>GigaMobil S 35 GB</option>
+              <option value="MagentaMobil L">GigaMobil M Unlimited GB</option>
+              <option value="MagentaZuhause (Festnetz)">GigaMobil L Unlimited GB</option>
+              <option value="Business / CompanyNet">Business / CompanyNet</option>
+            </select>
+          </div>
+
+          <!-- 4. SIM-Karten Anzahl -->
+          <div class="question-item">
+            <label>📱 Wieviele SIM-Karten? <span class="hint-badge">Anzahl</span></label>
+            <input type="number" id="simAnzahl" min="1" max="30" value="2" step="1">
+          </div>
+
+          <!-- 5. Aktuelle Zahlung -->
+          <div class="question-item">
+            <label>💰 Wieviel bezahlt der Kunde aktuell? <span class="hint-badge">€/Monat</span></label>
+            <div class="input-symbol">
+              <input type="number" id="zahlung" min="0" step="0.01" value="64.95">
+              <span>EUR</span>
+            </div>
+          </div>
+
+          <!-- 6. Auslandspakete -->
+          <div class="question-item">
+            <label>🌍 Braucht der Kunde Auslandspakete?</label>
+            <select id="ausland">
+              <option value="Ja, regelmäßig (EU & weltweit)">Ja, regelmäßig (EU & weltweit)</option>
+              <option value="Gelegentlich (EU-Roaming)" selected>Gelegentlich (EU-Roaming)</option>
+              <option value="Nein, kein Bedarf">Nein, kein Bedarf</option>
+              <option value="Unsicher / vielleicht">Unsicher / vielleicht</option>
+            </select>
+          </div>
+
+          <!-- Notizfeld (optional) -->
+          <div class="question-item grid-full">
+            <label>📝 Notiz / Kommentar (optional)</label>
+            <textarea id="notiz" rows="2">Kunde möchte Auslandspaket Europa 10GB; Vertrag verlängern</textarea>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS + INFOBEREICH -->
+        <div class="action-footer">
+          <div class="btn-group">
+            <button class="btn btn-primary" id="pdfErstellenBtn">
+              <span>📄</span> PDF erstellen
+            </button>
+            <button class="btn btn-secondary" id="emailSendenBtn">
+              <span>📧</span> an oner.ntcc@gmail.com
+            </button>
+            <button class="btn btn-outline" id="beispielBtn">
+              <span>🔄</span> Muster
+            </button>
+          </div>
+          <div class="info-message">
+            <span>⚡ PDF speichern, dann per E-Mail versenden</span>
+            <code>oner.ntcc@gmail.com</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="card-footer">
+        <span><i>📎</i> PDF: Name · Firma · Telefon · E‑Mail · alle Antworten</span>
+        <span>🔴 Telekom Design</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const { jsPDF } = window.jspdf;
+
+      // Alle Formulardaten sammeln (inkl. Telefon, Firma, E-Mail, Name)
+      function getFormData() {
+        return {
+          name: document.getElementById('kundenName').value.trim() || 'nicht angegeben',
+          firma: document.getElementById('firmaName').value.trim() || '—',
+          telefon: document.getElementById('telefon').value.trim() || '—',
+          email: document.getElementById('kundenEmail').value.trim() || '—',
+          anbieter: document.getElementById('anbieter').value,
+          vertrag: document.getElementById('vertragLaufzeit').value.trim() || 'keine Angabe',
+          tarif: document.getElementById('tarif').value,
+          sim: document.getElementById('simAnzahl').value,
+          zahlung: document.getElementById('zahlung').value,
+          ausland: document.getElementById('ausland').value,
+          notiz: document.getElementById('notiz').value.trim() || '—'
+        };
+      }
+
+      // PDF generieren – sauberes Layout, alle Pflichtfelder
+      function generatePDF(data) {
+        const doc = new jsPDF({
+          orientation: 'portrait',
+          unit: 'pt',
+          format: 'a4'
+        });
+
+        const magenta = [226, 0, 116];
+        const pageWidth = doc.internal.pageSize.width;
+
+        // Kopfbereich magenta
+        doc.setFillColor(...magenta);
+        doc.rect(0, 0, pageWidth, 60, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Telekom Kundensurvey – Rechnungsübersicht', 35, 40);
+
+        // Stammdaten (Name, Firma, Telefon, E-Mail)
+        let y = 85;
+        const left = 40;
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(13);
+        doc.setFont('helvetica', 'bold');
+        doc.text('KUNDENDATEN', left, y);
+        y += 20;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.text(`Name:       ${data.name}`, left, y); y += 16;
+        doc.text(`Firma:      ${data.firma}`, left, y); y += 16;
+        doc.text(`Telefon:    ${data.telefon}`, left, y); y += 16;
+        doc.text(`E-Mail:     ${data.email}`, left, y); y += 26;
+
+        // Trennlinie
+        doc.setDrawColor(...magenta);
+        doc.setLineWidth(1.2);
+        doc.line(left-5, y-8, pageWidth-50, y-8);
+        y += 8;
+
+        // SURVEY-ANTWORTEN
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text('SURVEY-ANTWORTEN', left, y);
+        y += 22;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        const lines = [
+          `Aktueller Anbieter:       ${data.anbieter}`,
+          `Vertragslaufzeit:         ${data.vertrag}  (max. 6 Monate laut Vorgabe)`,
+          `Tarif:                    ${data.tarif}`,
+          `Anzahl SIM-Karten:        ${data.sim}`,
+          `Monatliche Zahlung:       ${data.zahlung} EUR`,
+          `Auslandspakete benötigt:  ${data.ausland}`,
+        ];
+        lines.forEach(line => {
+          doc.text(line, left, y);
+          y += 18;
+        });
+
+        y += 6;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Notiz / Kommentar:', left, y);
+        y += 16;
+        doc.setFont('helvetica', 'normal');
+        const splitNote = doc.splitTextToSize(data.notiz, 480);
+        doc.text(splitNote, left, y);
+        y += splitNote.length * 16 + 15;
+
+        // Fußbereich mit Rechnungsadresse
+        const pageHeight = doc.internal.pageSize.height;
+        if (y > pageHeight - 80) {
+          doc.addPage();
+          y = 50;
+        }
+
+        doc.setFillColor(248, 248, 248);
+        doc.rect(30, pageHeight-75, pageWidth-60, 45, 'F');
+        doc.setTextColor(...magenta);
+        doc.setFontSize(13);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Rechnung anfordern / senden an:', 40, pageHeight-52);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.text('oner.ntcc@gmail.com  (Bitte PDF als Anhang verwenden)', 40, pageHeight-32);
+        doc.setDrawColor(...magenta);
+        doc.setLineWidth(0.5);
+        doc.line(30, pageHeight-80, pageWidth-30, pageHeight-80);
+
+        return doc;
+      }
+
+      // PDF Vorschau (neuer Tab)
+      function previewPdf() {
+        const data = getFormData();
+        const doc = generatePDF(data);
+        doc.output('dataurlnewwindow');
+      }
+
+      // E-Mail Client öffnen mit vorbereitetem Betreff & Body (PDF muss manuell ran)
+      function sendMail() {
+        const data = getFormData();
+        const subject = `Telekom Survey PDF – ${data.name} / ${data.firma}`;
+        let body = `Hallo,\n\nanbei die ausgefüllte Telekom-Umfrage als PDF (bitte manuell anhängen).\n\n`;
+        body += `--- KURZÜBERSICHT ---\n`;
+        body += `Name: ${data.name}\nFirma: ${data.firma}\nTel: ${data.telefon}\nEmail: ${data.email}\n`;
+        body += `Anbieter: ${data.anbieter}\nVertrag: ${data.vertrag}\nTarif: ${data.tarif}\n`;
+        body += `SIM: ${data.sim}\nZahlung: €${data.zahlung}\nAusland: ${data.ausland}\n`;
+        body += `Notiz: ${data.notiz}\n\n--\nPDF erstellt mit Telekom Survey`;
+
+        const mailtoLink = `mailto:oner.ntcc@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailtoLink;
+        alert('📎 E-Mail-Client geöffnet. Bitte die vorher generierte PDF manuell anhängen (oder speichern & anhängen).');
+      }
+
+      // Musterdaten laden (beispielhafte Werte)
+      function fillSample() {
+        document.getElementById('kundenName').value = 'Laura Berger';
+        document.getElementById('firmaName').value = 'Berger IT-Solutions';
+        document.getElementById('telefon').value = '+49 151 23456789';
+        document.getElementById('kundenEmail').value = 'l.berger@example.com';
+        document.getElementById('anbieter').value = 'Telekom Deutschland (Magenta)';
+        document.getElementById('vertragLaufzeit').value = '2 Monate (endet 06/2026)';
+        document.getElementById('tarif').value = 'MagentaMobil L';
+        document.getElementById('simAnzahl').value = '3';
+        document.getElementById('zahlung').value = '89,99';
+        document.getElementById('ausland').value = 'Ja, regelmäßig (EU & weltweit)';
+        document.getElementById('notiz').value = 'Kunde wünscht Beratung zu Auslandsoption Weltweit.';
+      }
+
+      // Event Listener
+      document.getElementById('pdfErstellenBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        previewPdf();
+      });
+
+      document.getElementById('emailSendenBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        sendMail();
+      });
+
+      document.getElementById('beispielBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        fillSample();
+      });
+    })();
+  </script>
+</body>
+</html>
